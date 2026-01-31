@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bible Dictionary - Recovery Version</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #434343 0%, #000000 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .search-container {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input, select {
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        #searchInput {
+            flex: 1;
+        }
+
+        #chapterSelect, #verseSelect {
+            min-width: 120px;
+        }
+
+        button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .verse-card {
+            background: white;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .verse-card:hover {
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            transform: translateX(5px);
+        }
+
+        .verse-reference {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .verse-text {
+            line-height: 1.8;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .verse-chinese {
+            line-height: 1.9;
+            font-size: 1.15em;
+            color: #555;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px dashed #e0e0e0;
+            font-family: 'Microsoft YaHei', '微软雅黑', STHeiti, SimHei, sans-serif;
+        }
+
+        .language-label {
+            display: inline-block;
+            font-size: 0.75em;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+
+        .label-english {
+            background: #e7f3ff;
+            color: #2196F3;
+        }
+
+        .label-chinese {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .verse-text .word-lookup {
+            cursor: pointer;
+            transition: all 0.2s;
+            padding: 2px 4px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .verse-text .word-lookup:hover {
+            background: #fff3cd;
+            color: #856404;
+            text-decoration: underline;
+            transform: scale(1.05);
+            font-weight: 600;
+        }
+
+        .word-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .word-modal.active {
+            display: flex;
+        }
+
+        .word-modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .word-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .word-modal-header h2 {
+            color: #667eea;
+            margin: 0;
+            font-size: 1.8em;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            line-height: 1;
+        }
+
+        .close-modal:hover {
+            color: #667eea;
+            transform: rotate(90deg);
+        }
+
+        .pronunciation-box {
+            background: #f0f4f8;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pronunciation-text {
+            flex: 1;
+        }
+
+        .pronunciation-text .phonetic {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .pronunciation-text .ipa {
+            color: #666;
+            font-style: italic;
+        }
+
+        .speak-word-btn {
+            padding: 10px 20px;
+            font-size: 18px;
+            min-width: auto;
+        }
+
+        .word-info {
+            margin: 15px 0;
+        }
+
+        .word-type {
+            display: inline-block;
+            background: #e7f3ff;
+            color: #2196F3;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .definition {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #333;
+            margin: 10px 0;
+        }
+
+        .chinese-translation {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        .chinese-translation .label {
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 5px;
+        }
+
+        .chinese-translation .text {
+            font-size: 1.4em;
+            color: #333;
+        }
+
+        .speak-btn {
+            padding: 8px 16px;
+            font-size: 14px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .speak-btn:hover {
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .dictionary-term {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .dictionary-term h3 {
+            color: #856404;
+            margin-bottom: 8px;
+        }
+
+        .dictionary-term p {
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .voice-settings {
+            background: #f0f4f8;
+            border: 2px solid #cbd5e0;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+        }
+
+        .voice-settings h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .setting-row label {
+            min-width: 100px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .setting-row select,
+        .setting-row input[type="range"] {
+            flex: 1;
+        }
+
+        .setting-row input[type="range"] {
+            height: 6px;
+        }
+
+        .setting-value {
+            min-width: 50px;
+            text-align: center;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .speaking {
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📖 Bible Dictionary</h1>
+            <p>Recovery Version - Book of Ephesians</p>
+        </div>
+
+        <div class="search-container">
+            <div class="voice-settings">
+                <h3>🎙️ Voice Settings</h3>
+                <div class="setting-row">
+                    <label>Voice:</label>
+                    <select id="voiceSelect">
+                        <option value="">Loading voices...</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label>Speed:</label>
+                    <input type="range" id="rateSlider" min="0.5" max="1.5" step="0.1" value="0.85">
+                    <span class="setting-value" id="rateValue">0.85x</span>
+                </div>
+                <div class="setting-row">
+                    <label>Pitch:</label>
+                    <input type="range" id="pitchSlider" min="0.5" max="2" step="0.1" value="1.0">
+                    <span class="setting-value" id="pitchValue">1.0</span>
+                </div>
+                <button onclick="testVoice()" style="width: 100%; margin-top: 10px;">🔊 Test Voice</button>
+            </div>
+            
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search for words or terms...">
+                <select id="chapterSelect">
+                    <option value="">All Chapters</option>
+                    <option value="1">Chapter 1</option>
+                    <option value="2">Chapter 2</option>
+                    <option value="3">Chapter 3</option>
+                    <option value="4">Chapter 4</option>
+                    <option value="5">Chapter 5</option>
+                    <option value="6">Chapter 6</option>
+                </select>
+                <select id="verseSelect" disabled>
+                    <option value="">Verse</option>
+                </select>
+                <button onclick="searchVerses()">Search</button>
+            </div>
+            <div class="info-box">
+                💡 <strong>Tip:</strong> Type a keyword (like "grace" or "faith") to see ALL verses containing that word. Click any word in the verses to see pronunciation (English & Chinese) and definition!
+                <div style="margin-top: 10px;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="showChineseToggle" checked style="width: auto; cursor: pointer;">
+                        <span>Show Chinese Translation (显示中文翻译)</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="content" id="content">
+            <div class="no-results">
+                👆 Use the search above to explore Ephesians or browse the dictionary terms below
+            </div>
+        </div>
+    </div>
+
+    <!-- Word Lookup Modal -->
+    <div class="word-modal" id="wordModal">
+        <div class="word-modal-content">
+            <div class="word-modal-header">
+                <h2 id="modalWord"></h2>
+                <button class="close-modal" onclick="closeWordModal()">×</button>
+            </div>
+            
+            <div class="pronunciation-box">
+                <div class="pronunciation-text">
+                    <div class="phonetic" id="modalPronunciation"></div>
+                    <div class="ipa" id="modalIPA"></div>
+                </div>
+                <button class="speak-btn speak-word-btn" onclick="speakCurrentWord()">🔊</button>
+            </div>
+
+            <div class="word-info">
+                <span class="word-type" id="modalType"></span>
+                <div class="definition" id="modalDefinition"></div>
+            </div>
+
+            <div class="chinese-translation">
+                <div class="label">中文翻译 (Chinese):</div>
+                <div class="text" id="modalChinese"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data for Ephesians (Recovery Version inspired)
+        const ephesiansData = {
+            1: {
+                1: "Paul, an apostle of Christ Jesus through the will of God, to the saints who are in Ephesus and are faithful in Christ Jesus:",
+                2: "Grace to you and peace from God our Father and the Lord Jesus Christ.",
+                3: "Blessed be the God and Father of our Lord Jesus Christ, who has blessed us with every spiritual blessing in the heavenlies in Christ,",
+                4: "Even as He chose us in Him before the foundation of the world to be holy and without blemish before Him in love,",
+                5: "Predestinating us unto sonship through Jesus Christ to Himself, according to the good pleasure of His will,",
+                6: "To the praise of the glory of His grace, with which He graced us in the Beloved;",
+                7: "In whom we have redemption through His blood, the forgiveness of offenses, according to the riches of His grace,",
+                8: "Which He caused to abound to us in all wisdom and prudence,",
+                9: "Making known to us the mystery of His will according to His good pleasure, which He purposed in Himself,",
+                10: "Unto the economy of the fullness of the times, to head up all things in Christ, the things in the heavens and the things on the earth, in Him;",
+                11: "In whom also we were designated as an inheritance, having been predestinated according to the purpose of the One who works all things according to the counsel of His will,",
+                12: "That we would be to the praise of His glory who have first hoped in Christ,",
+                13: "In whom you also, having heard the word of the truth, the gospel of your salvation, in Him also believing, you were sealed with the Holy Spirit of the promise,",
+                14: "Who is the pledge of our inheritance unto the redemption of the acquired possession, to the praise of His glory.",
+                15: "Because of this I also, having heard of the faith in the Lord Jesus which is among you and your love toward all the saints,",
+                16: "Do not cease giving thanks for you, making mention of you in my prayers,",
+                17: "That the God of our Lord Jesus Christ, the Father of glory, may give to you a spirit of wisdom and revelation in the full knowledge of Him,",
+                18: "The eyes of your heart having been enlightened, that you may know what is the hope of His calling, and what are the riches of the glory of His inheritance in the saints,",
+                19: "And what is the surpassing greatness of His power toward us who believe, according to the operation of the might of His strength,",
+                20: "Which He caused to operate in Christ in raising Him from the dead and seating Him at His right hand in the heavenlies,",
+                21: "Far above all rule and authority and power and lordship and every name that is named not only in this age but also in that which is to come;",
+                22: "And He subjected all things under His feet and gave Him to be Head over all things to the church,",
+                23: "Which is His Body, the fullness of the One who fills all in all."
+            }
+        };
+
+        // Chinese Recovery Version Translation
+        const ephesiansDataChinese = {
+            1: {
+                1: "基督耶稣的使徒保罗，凭神旨意，写信给在以弗所的圣徒，就是在基督耶稣里的忠信者：",
+                2: "愿恩典与平安，从神我们的父，并主耶稣基督归与你们。",
+                3: "我们主耶稣基督的神与父，是当受颂赞的，祂在基督里，曾用诸天界里各样属灵的福分，福分了我们；",
+                4: "就如祂在创立世界以前，在基督里拣选了我们，使我们在爱里，在祂面前，成为圣别、没有瑕疵；",
+                5: "按着祂意愿所喜悦的，预定我们，借着耶稣基督得儿子的名分，归于祂自己，",
+                6: "使祂恩典的荣耀得着称赞，这恩典是祂在那蒙爱者里面所恩赐我们的；",
+                7: "我们在这蒙爱者里面，借着祂的血，照着神恩典的丰富，得蒙救赎，就是过犯得以赦免，",
+                8: "这恩典是神用全般的智慧和明达，使其向我们洋溢的，",
+                9: "照着祂的喜悦，使我们知道祂意愿的奥秘；这喜悦是祂在自己里面预先定下的，",
+                10: "为着时期满足时的经纶，要将万有，无论是在诸天之上的，或是在地上的，都在基督里归一于一个元首之下；",
+                11: "我们既在祂里面，照着那位按祂意愿所决议的，行作万事者的定旨，蒙了预定，也就在祂里面成了所选定的基业，",
+                12: "以致我们这首先在基督里有盼望的人，可使祂的荣耀得着称赞；",
+                13: "你们既听了真理的话，就是那叫你们得救的福音，也在祂里面信了，就在祂里面受了所应许的圣灵为印记；",
+                14: "这圣灵是我们得基业的凭质，为使神所买的产业得赎，使祂的荣耀得着称赞。",
+                15: "因此，我既听见你们中间对主耶稣的信，并对众圣徒的爱，",
+                16: "也就为你们不住地感谢，在我的祷告中常提到你们；",
+                17: "愿我们主耶稣基督的神，荣耀的父，赐给你们智慧和启示的灵，使你们充分地认识祂；",
+                18: "光照你们的心眼，使你们知道祂的呼召有何等盼望；祂在圣徒中之基业的荣耀，有何等丰富；",
+                19: "以及祂的能力向着我们这信的人，照祂力量之权能的运行，是何等超越的浩大，",
+                20: "就是祂在基督身上所运行的，使祂从死人中复活，叫祂在诸天界里，坐在自己的右边，",
+                21: "远超过一切执政的、掌权的、有能的、主治的、以及一切受称之名，不但是今世的，连来世的也都在内，",
+                22: "将万有服在祂的脚下，并使祂向着召会作万有的头；",
+                23: "召会是祂的身体，是那在万有中充满万有者的丰满。"
+            },
+            2: {
+                1: "And you, though dead in your offenses and sins,",
+                2: "In which you once walked according to the age of this world, according to the ruler of the authority of the air, of the spirit which is now operating in the sons of disobedience;",
+                3: "Among whom we also all conducted ourselves once in the lusts of our flesh, doing the desires of the flesh and of the thoughts, and were by nature children of wrath, even as the rest;",
+                4: "But God, being rich in mercy, because of His great love with which He loved us,",
+                5: "Even when we were dead in offenses, made us alive together with Christ (by grace you have been saved)",
+                6: "And raised us up together with Him and seated us together with Him in the heavenlies in Christ Jesus,",
+                7: "That He might display in the ages to come the surpassing riches of His grace in kindness toward us in Christ Jesus.",
+                8: "For by grace you have been saved through faith, and this not of yourselves; it is the gift of God;",
+                9: "Not of works that no one may boast.",
+                10: "For we are His masterpiece, created in Christ Jesus for good works, which God prepared beforehand in order that we would walk in them.",
+                11: "Therefore remember that once you, the Gentiles in the flesh, those who are called uncircumcision by that which is called circumcision in the flesh and made by hands,",
+                12: "That you were at that time apart from Christ, alienated from the commonwealth of Israel, and strangers to the covenants of the promise, having no hope and without God in the world.",
+                13: "But now in Christ Jesus you who were once far off have become near in the blood of Christ.",
+                14: "For He Himself is our peace, He who has made both one and has broken down the middle wall of partition, the enmity,",
+                15: "Abolishing in His flesh the law of the commandments in ordinances, that He might create the two in Himself into one new man, so making peace,",
+                16: "And might reconcile both in one Body to God through the cross, having slain the enmity by it.",
+                17: "And coming, He announced peace as the gospel to you who were far off, and peace to those who were near,",
+                18: "For through Him we both have access in one Spirit unto the Father.",
+                19: "So then you are no longer strangers and sojourners, but you are fellow citizens with the saints and members of the household of God,",
+                20: "Being built upon the foundation of the apostles and prophets, Christ Jesus Himself being the cornerstone,",
+                21: "In whom all the building, being fitted together, is growing into a holy temple in the Lord;",
+                22: "In whom you also are being built together into a dwelling place of God in spirit."
+            },
+            3: {
+                1: "For this cause I Paul, the prisoner of Christ Jesus on behalf of you, the Gentiles—",
+                2: "If indeed you have heard of the stewardship of the grace of God which was given to me for you,",
+                3: "That by revelation the mystery was made known to me, as I have written previously in brief,",
+                4: "By which, in reading it, you can perceive my understanding in the mystery of Christ,",
+                5: "Which in other generations was not made known to the sons of men, as it has now been revealed to His holy apostles and prophets in spirit:",
+                6: "That in Christ Jesus the Gentiles are fellow heirs and fellow members of the Body and fellow partakers of the promise through the gospel,",
+                7: "Of which I became a minister according to the gift of the grace of God which was given to me according to the operation of His power.",
+                8: "To me, less than the least of all saints, was this grace given to announce to the Gentiles the unsearchable riches of Christ as the gospel",
+                9: "And to enlighten all that they may see what the economy of the mystery is, which throughout the ages has been hidden in God, who created all things,",
+                10: "In order that now to the rulers and the authorities in the heavenlies the multifarious wisdom of God might be made known through the church,",
+                11: "According to the eternal purpose which He made in Christ Jesus our Lord,",
+                12: "In whom we have boldness and access in confidence through faith in Him.",
+                13: "Therefore I ask that you do not lose heart in my afflictions on your behalf, which are your glory.",
+                14: "For this cause I bow my knees unto the Father,",
+                15: "Of whom every family in the heavens and on earth is named,",
+                16: "That He would grant you, according to the riches of His glory, to be strengthened with power through His Spirit into the inner man,",
+                17: "That Christ may make His home in your hearts through faith, that you, being rooted and grounded in love,",
+                18: "May be full of strength to apprehend with all the saints what the breadth and length and height and depth are",
+                19: "And to know the knowledge-surpassing love of Christ, that you may be filled unto all the fullness of God.",
+                20: "But to Him who is able to do superabundantly above all that we ask or think, according to the power which operates in us,",
+                21: "To Him be the glory in the church and in Christ Jesus unto all the generations forever and ever. Amen."
+            },
+            4: {
+                1: "I beseech you therefore, I, the prisoner in the Lord, to walk worthily of the calling with which you were called,",
+                2: "With all lowliness and meekness, with long-suffering, bearing one another in love,",
+                3: "Being diligent to keep the oneness of the Spirit in the uniting bond of peace:",
+                4: "One Body and one Spirit, even as also you were called in one hope of your calling;",
+                5: "One Lord, one faith, one baptism;",
+                6: "One God and Father of all, who is over all and through all and in all.",
+                7: "But to each one of us grace was given according to the measure of the gift of Christ.",
+                8: "Therefore the Scripture says, 'Having ascended to the height, He led captive those taken captive and gave gifts to men.'",
+                9: "Now this, 'He ascended,' what is it except that He also descended into the lower parts of the earth?",
+                10: "He who descended is also the One who ascended far above all the heavens that He might fill all things.",
+                11: "And He Himself gave some as apostles and some as prophets and some as evangelists and some as shepherds and teachers,",
+                12: "For the perfecting of the saints unto the work of the ministry, unto the building up of the Body of Christ,",
+                13: "Until we all arrive at the oneness of the faith and of the full knowledge of the Son of God, at a full-grown man, at the measure of the stature of the fullness of Christ,",
+                14: "That we may be no longer little children tossed by waves and carried about by every wind of teaching in the sleight of men, in craftiness with a view to a system of error,",
+                15: "But holding to truth in love, we may grow up into Him in all things, who is the Head, Christ,",
+                16: "Out from whom all the Body, being joined together and being knit together through every joint of the rich supply and through the operation in the measure of each one part, causes the growth of the Body unto the building up of itself in love.",
+                17: "This therefore I say and testify in the Lord, that you no longer walk as the Gentiles also walk in the vanity of their mind,",
+                18: "Being darkened in their understanding, alienated from the life of God because of the ignorance which is in them, because of the hardness of their heart;",
+                19: "Who, being past feeling, have given themselves over to lasciviousness to work all uncleanness in greediness.",
+                20: "But you did not so learn Christ,",
+                21: "If indeed you have heard Him and have been taught in Him as the reality is in Jesus,",
+                22: "That you put off, as regards your former manner of life, the old man, which is being corrupted according to the deceitful lusts,",
+                23: "And that you be renewed in the spirit of your mind",
+                24: "And put on the new man, which was created according to God in righteousness and holiness of the reality.",
+                25: "Therefore having put off falsehood, speak truth each one with his neighbor, for we are members one of another.",
+                26: "Be angry, yet do not sin; do not let the sun go down on your indignation,",
+                27: "Neither give place to the devil.",
+                28: "He who steals should steal no longer, but rather should labor, working with his own hands in that which is respectable, that he may have something to share with him who has need.",
+                29: "Let no corrupt word proceed out of your mouth, but only that which is good for building up, according to the need, that it may give grace to those who hear.",
+                30: "And do not grieve the Holy Spirit of God, in whom you were sealed unto the day of redemption.",
+                31: "Let all bitterness and anger and wrath and clamor and evil speaking be removed from you, with all malice.",
+                32: "And be kind to one another, tenderhearted, forgiving one another, even as God in Christ forgave you."
+            },
+            5: {
+                1: "Be therefore imitators of God, as beloved children;",
+                2: "And walk in love, even as Christ also loved us and gave Himself up for us, an offering and a sacrifice to God for a sweet-smelling savor.",
+                3: "But fornication and all uncleanness or greediness, let it not even be named among you, as is fitting for saints;",
+                4: "And obscenity and foolish talking or sly, filthy jesting, which are not becoming, but rather the giving of thanks.",
+                5: "For this you realize, knowing that every fornicator or unclean person or greedy person, who is an idolater, has no inheritance in the kingdom of Christ and of God.",
+                6: "Let no one deceive you with vain words, for because of these things the wrath of God comes upon the sons of disobedience.",
+                7: "Therefore do not be partakers with them;",
+                8: "For you were once darkness but are now light in the Lord; walk as children of light",
+                9: "(For the fruit of the light consists in all goodness and righteousness and truth),",
+                10: "Proving what is well pleasing to the Lord.",
+                11: "And do not participate in the unfruitful works of darkness, but rather even reprove them.",
+                12: "For the things which are done by them in secret it is shameful even to speak of.",
+                13: "But all things, being reproved by the light, are manifested, for everything that is manifested is light.",
+                14: "Therefore He says, Awake, sleeper, and arise from the dead, and Christ will shine on you.",
+                15: "Look therefore carefully how you walk, not as unwise, but as wise,",
+                16: "Redeeming the time, because the days are evil.",
+                17: "Therefore do not be foolish, but understand what the will of the Lord is.",
+                18: "And do not be drunk with wine, in which is dissoluteness, but be filled in spirit,",
+                19: "Speaking to one another in psalms and hymns and spiritual songs, singing and psalming with your heart to the Lord,",
+                20: "Giving thanks at all times for all things in the name of our Lord Jesus Christ to our God and Father,",
+                21: "Being subject to one another in the fear of Christ:",
+                22: "The wives to their own husbands as to the Lord,",
+                23: "For a husband is head of the wife as also Christ is Head of the church, He Himself being the Savior of the Body.",
+                24: "But as the church is subject to Christ, so also let the wives be subject to their husbands in everything.",
+                25: "Husbands, love your wives even as Christ also loved the church and gave Himself up for her",
+                26: "That He might sanctify her, cleansing her by the washing of the water in the word,",
+                27: "That He might present the church to Himself glorious, not having spot or wrinkle or any such things, but that she would be holy and without blemish.",
+                28: "In the same way the husbands also ought to love their own wives as their own bodies; he who loves his own wife loves himself.",
+                29: "For no one ever hated his own flesh, but nourishes and cherishes it, even as Christ also the church,",
+                30: "Because we are members of His Body.",
+                31: "For this cause a man shall leave his father and mother and shall be joined to his wife, and the two shall be one flesh.",
+                32: "This mystery is great, but I speak with regard to Christ and the church.",
+                33: "Nevertheless you also, each one of you, let each love his own wife as himself; and let the wife fear her husband."
+            },
+            6: {
+                1: "Children, obey your parents in the Lord, for this is right.",
+                2: "Honor your father and mother, which is the first commandment with a promise,",
+                3: "That it may be well with you and that you may live long on the earth.",
+                4: "And fathers, do not provoke your children to anger, but nurture them in the discipline and admonition of the Lord.",
+                5: "Slaves, obey your masters according to the flesh with fear and trembling, in singleness of your heart, as to Christ,",
+                6: "Not with eye-service as men-pleasers but as slaves of Christ, doing the will of God from the soul,",
+                7: "With good will serving as to the Lord and not to men,",
+                8: "Knowing that whatever good thing each one does, this he will receive back from the Lord, whether slave or free.",
+                9: "And masters, do the same things to them, forbearing threatening, knowing that both their and your Master is in the heavens, and there is no respect of persons with Him.",
+                10: "Finally, be empowered in the Lord and in the might of His strength.",
+                11: "Put on the whole armor of God that you may be able to stand against the stratagems of the devil,",
+                12: "For our wrestling is not against blood and flesh but against the rulers, against the authorities, against the world-rulers of this darkness, against the spiritual forces of evil in the heavenlies.",
+                13: "Therefore take up the whole armor of God that you may be able to withstand in the evil day, and having done all, to stand.",
+                14: "Stand therefore, having girded your loins with truth and having put on the breastplate of righteousness",
+                15: "And having shod your feet with the firm foundation of the gospel of peace;",
+                16: "Besides all these, having taken up the shield of faith, with which you will be able to quench all the flaming darts of the evil one.",
+                17: "And receive the helmet of salvation and the sword of the Spirit, which Spirit is the word of God,",
+                18: "By means of all prayer and petition, praying at every time in spirit and watching unto this in all perseverance and petition concerning all the saints,",
+                19: "And for me, that utterance may be given to me in the opening of my mouth, to make known in boldness the mystery of the gospel,",
+                20: "For which I am an ambassador in a chain, that in it I would speak boldly, as I ought to speak.",
+                21: "But that you also may know the things concerning me, what I am doing, Tychicus, the beloved brother and faithful minister in the Lord, will make all things known to you,",
+                22: "Whom I have sent to you for this very thing, that you may know the things concerning us and that he may comfort your hearts.",
+                23: "Peace to the brothers and love with faith from God the Father and the Lord Jesus Christ.",
+                24: "Grace be with all those who love our Lord Jesus Christ in incorruptibility."
+            }
+        };
+
+        // Dictionary of biblical terms
+        const dictionaryTerms = {
+            "grace": "The unmerited favor and enabling power of God, freely given to believers for salvation and daily living.",
+            "redemption": "The act of buying back or freeing from bondage through the blood of Christ, delivering us from sin and its consequences.",
+            "heavenlies": "The spiritual realm where Christ is seated and where believers are positioned in Him, the sphere of spiritual blessings.",
+            "mystery": "God's hidden plan now revealed - that Christ would dwell in believers and that Jews and Gentiles would be one Body in Christ.",
+            "sonship": "The position and privilege of being a child of God, adopted into His family through Jesus Christ.",
+            "economy": "God's household arrangement or plan for dispensing Himself into His chosen people to accomplish His eternal purpose.",
+            "masterpiece": "God's work of art; believers are His crafted creation, designed and formed for His purpose and glory."
+        };
+
+        // Comprehensive word dictionary with pronunciations and Chinese
+        const wordDictionary = {
+            "grace": {
+                pronunciation: "greys",
+                ipa: "/ɡreɪs/",
+                definition: "Unmerited favor; God's enabling power given freely to believers",
+                chinese: "恩典 (ēn diǎn)",
+                type: "noun"
+            },
+            "apostle": {
+                pronunciation: "uh-PAH-suhl",
+                ipa: "/əˈpɑːsəl/",
+                definition: "One sent with a commission; a messenger sent by God",
+                chinese: "使徒 (shǐ tú)",
+                type: "noun"
+            },
+            "christ": {
+                pronunciation: "krayst",
+                ipa: "/kraɪst/",
+                definition: "The Anointed One; Greek translation of Hebrew 'Messiah'",
+                chinese: "基督 (jī dū)",
+                type: "proper noun"
+            },
+            "jesus": {
+                pronunciation: "JEE-zuhs",
+                ipa: "/ˈdʒiːzəs/",
+                definition: "Meaning 'Yahweh saves'; the name of the Son of God",
+                chinese: "耶稣 (yē sū)",
+                type: "proper noun"
+            },
+            "saints": {
+                pronunciation: "saynts",
+                ipa: "/seɪnts/",
+                definition: "Holy ones; believers set apart for God",
+                chinese: "圣徒 (shèng tú)",
+                type: "noun"
+            },
+            "ephesus": {
+                pronunciation: "EF-uh-suhs",
+                ipa: "/ˈɛfəsəs/",
+                definition: "Ancient city in Asia Minor where Paul established a church",
+                chinese: "以弗所 (yǐ fú suǒ)",
+                type: "proper noun"
+            },
+            "faithful": {
+                pronunciation: "FAYTH-fuhl",
+                ipa: "/ˈfeɪθfəl/",
+                definition: "Full of faith; loyal and steadfast",
+                chinese: "忠信的 (zhōng xìn de)",
+                type: "adjective"
+            },
+            "peace": {
+                pronunciation: "pees",
+                ipa: "/piːs/",
+                definition: "Wholeness, harmony; the reconciliation between God and humanity",
+                chinese: "平安 (píng ān)",
+                type: "noun"
+            },
+            "god": {
+                pronunciation: "gahd",
+                ipa: "/ɡɑːd/",
+                definition: "The supreme being; Creator and ruler of the universe",
+                chinese: "神 (shén)",
+                type: "proper noun"
+            },
+            "father": {
+                pronunciation: "FAH-ther",
+                ipa: "/ˈfɑːðər/",
+                definition: "God as the source and origin; our spiritual parent",
+                chinese: "父 (fù)",
+                type: "noun"
+            },
+            "lord": {
+                pronunciation: "lord",
+                ipa: "/lɔːrd/",
+                definition: "Master; one who has authority and dominion",
+                chinese: "主 (zhǔ)",
+                type: "noun"
+            },
+            "blessed": {
+                pronunciation: "BLES-id",
+                ipa: "/ˈblɛsɪd/",
+                definition: "Spoken well of; made happy and favored",
+                chinese: "蒙福的 (méng fú de)",
+                type: "adjective"
+            },
+            "spiritual": {
+                pronunciation: "SPIR-ih-choo-uhl",
+                ipa: "/ˈspɪrɪtʃuəl/",
+                definition: "Of or relating to the spirit; supernatural",
+                chinese: "属灵的 (shǔ líng de)",
+                type: "adjective"
+            },
+            "blessing": {
+                pronunciation: "BLES-ing",
+                ipa: "/ˈblɛsɪŋ/",
+                definition: "A gift from God; divine favor",
+                chinese: "祝福 (zhù fú)",
+                type: "noun"
+            },
+            "heavenlies": {
+                pronunciation: "HEV-uhn-leez",
+                ipa: "/ˈhɛvənliz/",
+                definition: "The spiritual realm where Christ is; heavenly places",
+                chinese: "诸天界 (zhū tiān jiè)",
+                type: "noun"
+            },
+            "chose": {
+                pronunciation: "chohz",
+                ipa: "/tʃoʊz/",
+                definition: "Selected; picked out for a purpose",
+                chinese: "拣选 (jiǎn xuǎn)",
+                type: "verb"
+            },
+            "foundation": {
+                pronunciation: "fown-DAY-shuhn",
+                ipa: "/faʊnˈdeɪʃən/",
+                definition: "The basis or groundwork; beginning",
+                chinese: "根基 (gēn jī)",
+                type: "noun"
+            },
+            "world": {
+                pronunciation: "wurld",
+                ipa: "/wɜːrld/",
+                definition: "The earth and its inhabitants; the cosmos",
+                chinese: "世界 (shì jiè)",
+                type: "noun"
+            },
+            "holy": {
+                pronunciation: "HOH-lee",
+                ipa: "/ˈhoʊli/",
+                definition: "Set apart; sacred and consecrated to God",
+                chinese: "圣别的 (shèng bié de)",
+                type: "adjective"
+            },
+            "blemish": {
+                pronunciation: "BLEM-ish",
+                ipa: "/ˈblɛmɪʃ/",
+                definition: "A flaw or defect; imperfection",
+                chinese: "瑕疵 (xiá cī)",
+                type: "noun"
+            },
+            "love": {
+                pronunciation: "luhv",
+                ipa: "/lʌv/",
+                definition: "God's divine, unconditional affection and care",
+                chinese: "爱 (ài)",
+                type: "noun"
+            },
+            "predestinating": {
+                pronunciation: "pree-DES-tuh-nay-ting",
+                ipa: "/priːˈdɛstəneɪtɪŋ/",
+                definition: "Marking out beforehand; determining in advance",
+                chinese: "预定 (yù dìng)",
+                type: "verb"
+            },
+            "sonship": {
+                pronunciation: "SUHN-ship",
+                ipa: "/ˈsʌnʃɪp/",
+                definition: "The position and privileges of being God's son",
+                chinese: "儿子名分 (ér zi míng fèn)",
+                type: "noun"
+            },
+            "redemption": {
+                pronunciation: "rih-DEMP-shuhn",
+                ipa: "/rɪˈdɛmpʃən/",
+                definition: "Deliverance by paying a price; being bought back",
+                chinese: "救赎 (jiù shú)",
+                type: "noun"
+            },
+            "blood": {
+                pronunciation: "bluhd",
+                ipa: "/blʌd/",
+                definition: "The life-giving fluid; Christ's blood shed for redemption",
+                chinese: "血 (xuè)",
+                type: "noun"
+            },
+            "forgiveness": {
+                pronunciation: "fer-GIV-nis",
+                ipa: "/fərˈɡɪvnɪs/",
+                definition: "Pardoning of sins; release from guilt",
+                chinese: "赦免 (shè miǎn)",
+                type: "noun"
+            },
+            "offenses": {
+                pronunciation: "uh-FENS-iz",
+                ipa: "/əˈfɛnsɪz/",
+                definition: "Sins; transgressions against God",
+                chinese: "过犯 (guò fàn)",
+                type: "noun"
+            },
+            "riches": {
+                pronunciation: "RICH-iz",
+                ipa: "/ˈrɪtʃɪz/",
+                definition: "Abundant wealth; God's inexhaustible resources",
+                chinese: "丰富 (fēng fù)",
+                type: "noun"
+            },
+            "wisdom": {
+                pronunciation: "WIZ-duhm",
+                ipa: "/ˈwɪzdəm/",
+                definition: "Deep understanding; divine insight",
+                chinese: "智慧 (zhì huì)",
+                type: "noun"
+            },
+            "prudence": {
+                pronunciation: "PROO-duhns",
+                ipa: "/ˈpruːdəns/",
+                definition: "Careful judgment; practical wisdom",
+                chinese: "明达 (míng dá)",
+                type: "noun"
+            },
+            "mystery": {
+                pronunciation: "MIS-tuh-ree",
+                ipa: "/ˈmɪstəri/",
+                definition: "A secret now revealed; God's hidden plan",
+                chinese: "奥秘 (ào mì)",
+                type: "noun"
+            },
+            "economy": {
+                pronunciation: "ih-KAH-nuh-mee",
+                ipa: "/ɪˈkɑːnəmi/",
+                definition: "God's household administration; divine arrangement",
+                chinese: "经纶 (jīng lún)",
+                type: "noun"
+            },
+            "fullness": {
+                pronunciation: "FUHL-nis",
+                ipa: "/ˈfʊlnɪs/",
+                definition: "Complete measure; totality",
+                chinese: "丰满 (fēng mǎn)",
+                type: "noun"
+            },
+            "dead": {
+                pronunciation: "ded",
+                ipa: "/dɛd/",
+                definition: "Without spiritual life; separated from God",
+                chinese: "死的 (sǐ de)",
+                type: "adjective"
+            },
+            "sins": {
+                pronunciation: "sinz",
+                ipa: "/sɪnz/",
+                definition: "Acts of wrongdoing; missing God's mark",
+                chinese: "罪 (zuì)",
+                type: "noun"
+            },
+            "mercy": {
+                pronunciation: "MUR-see",
+                ipa: "/ˈmɜːrsi/",
+                definition: "Compassion shown to the miserable",
+                chinese: "怜悯 (lián mǐn)",
+                type: "noun"
+            },
+            "alive": {
+                pronunciation: "uh-LAYV",
+                ipa: "/əˈlaɪv/",
+                definition: "Having life; spiritually quickened",
+                chinese: "活的 (huó de)",
+                type: "adjective"
+            },
+            "saved": {
+                pronunciation: "sayvd",
+                ipa: "/seɪvd/",
+                definition: "Rescued from danger; delivered from sin",
+                chinese: "得救 (dé jiù)",
+                type: "verb"
+            },
+            "raised": {
+                pronunciation: "rayzd",
+                ipa: "/reɪzd/",
+                definition: "Lifted up; resurrected",
+                chinese: "复活 (fù huó)",
+                type: "verb"
+            },
+            "seated": {
+                pronunciation: "SEE-tid",
+                ipa: "/ˈsiːtɪd/",
+                definition: "Positioned; placed in authority",
+                chinese: "坐 (zuò)",
+                type: "verb"
+            },
+            "faith": {
+                pronunciation: "fayth",
+                ipa: "/feɪθ/",
+                definition: "Trust and confidence in God",
+                chinese: "信 (xìn)",
+                type: "noun"
+            },
+            "gift": {
+                pronunciation: "gift",
+                ipa: "/ɡɪft/",
+                definition: "Something freely given; divine present",
+                chinese: "恩赐 (ēn cì)",
+                type: "noun"
+            },
+            "works": {
+                pronunciation: "wurks",
+                ipa: "/wɜːrks/",
+                definition: "Deeds; actions performed",
+                chinese: "行为 (xíng wéi)",
+                type: "noun"
+            },
+            "masterpiece": {
+                pronunciation: "MAS-ter-pees",
+                ipa: "/ˈmæstərpiːs/",
+                definition: "A work of outstanding artistry; God's handiwork",
+                chinese: "杰作 (jié zuò)",
+                type: "noun"
+            },
+            "created": {
+                pronunciation: "kree-AY-tid",
+                ipa: "/kriˈeɪtɪd/",
+                definition: "Made; brought into existence",
+                chinese: "创造 (chuàng zào)",
+                type: "verb"
+            },
+            "prisoner": {
+                pronunciation: "PRIZ-uh-ner",
+                ipa: "/ˈprɪzənər/",
+                definition: "One confined; held captive",
+                chinese: "囚犯 (qiú fàn)",
+                type: "noun"
+            },
+            "gentiles": {
+                pronunciation: "JEN-tylz",
+                ipa: "/ˈdʒɛntaɪlz/",
+                definition: "Non-Jewish people; the nations",
+                chinese: "外邦人 (wài bāng rén)",
+                type: "noun"
+            },
+            "stewardship": {
+                pronunciation: "STOO-erd-ship",
+                ipa: "/ˈstuːərdʃɪp/",
+                definition: "Management; responsibility to administer",
+                chinese: "管家职分 (guǎn jiā zhí fèn)",
+                type: "noun"
+            },
+            "revelation": {
+                pronunciation: "rev-uh-LAY-shuhn",
+                ipa: "/ˌrɛvəˈleɪʃən/",
+                definition: "Divine disclosure; unveiling of truth",
+                chinese: "启示 (qǐ shì)",
+                type: "noun"
+            },
+            "understanding": {
+                pronunciation: "uhn-der-STAN-ding",
+                ipa: "/ˌʌndərˈstændɪŋ/",
+                definition: "Comprehension; spiritual insight",
+                chinese: "领悟 (lǐng wù)",
+                type: "noun"
+            },
+            "generations": {
+                pronunciation: "jen-uh-RAY-shuhns",
+                ipa: "/ˌdʒɛnəˈreɪʃənz/",
+                definition: "Successive ages; periods of time",
+                chinese: "世代 (shì dài)",
+                type: "noun"
+            },
+            "revealed": {
+                pronunciation: "rih-VEELD",
+                ipa: "/rɪˈviːld/",
+                definition: "Made known; uncovered",
+                chinese: "揭示 (jiē shì)",
+                type: "verb"
+            },
+            "prophets": {
+                pronunciation: "PRAH-fets",
+                ipa: "/ˈprɑːfɪts/",
+                definition: "Those who speak for God; divine spokesmen",
+                chinese: "申言者 (shēn yán zhě)",
+                type: "noun"
+            },
+            "spirit": {
+                pronunciation: "SPIR-it",
+                ipa: "/ˈspɪrɪt/",
+                definition: "The immaterial part; God's Holy Spirit",
+                chinese: "灵 (líng)",
+                type: "noun"
+            },
+            "body": {
+                pronunciation: "BAH-dee",
+                ipa: "/ˈbɑːdi/",
+                definition: "The church as Christ's corporate expression",
+                chinese: "身体 (shēn tǐ)",
+                type: "noun"
+            },
+            "church": {
+                pronunciation: "church",
+                ipa: "/tʃɜːrtʃ/",
+                definition: "The called-out assembly of believers; the Body of Christ",
+                chinese: "召会 (zhào huì)",
+                type: "noun"
+            },
+            "glory": {
+                pronunciation: "GLOR-ee",
+                ipa: "/ˈɡlɔːri/",
+                definition: "God's manifest presence; splendor and excellence",
+                chinese: "荣耀 (róng yào)",
+                type: "noun"
+            },
+            "inheritance": {
+                pronunciation: "in-HER-it-uhns",
+                ipa: "/ɪnˈhɛrɪtəns/",
+                definition: "What we receive as God's children; our portion",
+                chinese: "基业 (jī yè)",
+                type: "noun"
+            },
+            "hope": {
+                pronunciation: "hohp",
+                ipa: "/hoʊp/",
+                definition: "Confident expectation of future blessing",
+                chinese: "盼望 (pàn wàng)",
+                type: "noun"
+            },
+            "power": {
+                pronunciation: "POW-er",
+                ipa: "/ˈpaʊər/",
+                definition: "God's dynamic ability and might",
+                chinese: "能力 (néng lì)",
+                type: "noun"
+            },
+            "believers": {
+                pronunciation: "bih-LEE-verz",
+                ipa: "/bɪˈliːvərz/",
+                definition: "Those who have faith in Christ",
+                chinese: "信徒 (xìn tú)",
+                type: "noun"
+            },
+            "walk": {
+                pronunciation: "wawk",
+                ipa: "/wɔːk/",
+                definition: "To conduct one's life; daily living",
+                chinese: "行事为人 (xíng shì wéi rén)",
+                type: "verb"
+            },
+            "calling": {
+                pronunciation: "KAWL-ing",
+                ipa: "/ˈkɔːlɪŋ/",
+                definition: "God's summons to salvation and purpose",
+                chinese: "呼召 (hū zhào)",
+                type: "noun"
+            },
+            "truth": {
+                pronunciation: "trooth",
+                ipa: "/truːθ/",
+                definition: "Reality; God and His word as absolute reality",
+                chinese: "真理 (zhēn lǐ)",
+                type: "noun"
+            },
+            "light": {
+                pronunciation: "lyt",
+                ipa: "/laɪt/",
+                definition: "God's nature of purity and revelation",
+                chinese: "光 (guāng)",
+                type: "noun"
+            },
+            "darkness": {
+                pronunciation: "DAHRK-nis",
+                ipa: "/ˈdɑːrknɪs/",
+                definition: "Evil; absence of God's light",
+                chinese: "黑暗 (hēi àn)",
+                type: "noun"
+            },
+            "righteousness": {
+                pronunciation: "RY-chuhs-nis",
+                ipa: "/ˈraɪtʃəsnɪs/",
+                definition: "Right standing before God; conformity to His standard",
+                chinese: "义 (yì)",
+                type: "noun"
+            },
+            "temple": {
+                pronunciation: "TEM-puhl",
+                ipa: "/ˈtɛmpəl/",
+                definition: "God's dwelling place; the church as His house",
+                chinese: "殿 (diàn)",
+                type: "noun"
+            },
+            "prayer": {
+                pronunciation: "prair",
+                ipa: "/prɛr/",
+                definition: "Communication with God; fellowship with the Lord",
+                chinese: "祷告 (dǎo gào)",
+                type: "noun"
+            },
+            "strengthen": {
+                pronunciation: "STRENGK-thuhn",
+                ipa: "/ˈstrɛŋθən/",
+                definition: "To make strong; to empower",
+                chinese: "加强 (jiā qiáng)",
+                type: "verb"
+            },
+            "heart": {
+                pronunciation: "hahrt",
+                ipa: "/hɑːrt/",
+                definition: "The inner being; center of emotion and will",
+                chinese: "心 (xīn)",
+                type: "noun"
+            },
+            "armor": {
+                pronunciation: "AHR-mer",
+                ipa: "/ˈɑːrmər/",
+                definition: "Spiritual protection; God's full equipment",
+                chinese: "军装 (jūn zhuāng)",
+                type: "noun"
+            },
+            "evil": {
+                pronunciation: "EE-vuhl",
+                ipa: "/ˈiːvəl/",
+                definition: "Wicked; morally bad",
+                chinese: "邪恶 (xié è)",
+                type: "adjective"
+            },
+            "devil": {
+                pronunciation: "DEV-uhl",
+                ipa: "/ˈdɛvəl/",
+                definition: "Satan; the adversary and accuser",
+                chinese: "魔鬼 (mó guǐ)",
+                type: "noun"
+            },
+            "oneness": {
+                pronunciation: "WUHN-nis",
+                ipa: "/ˈwʌnnɪs/",
+                definition: "Unity; being one in the Spirit",
+                chinese: "一 (yī)",
+                type: "noun"
+            },
+            "minister": {
+                pronunciation: "MIN-ih-ster",
+                ipa: "/ˈmɪnɪstər/",
+                definition: "One who serves; a servant of God",
+                chinese: "执事 (zhí shì)",
+                type: "noun"
+            },
+            "building": {
+                pronunciation: "BIL-ding",
+                ipa: "/ˈbɪldɪŋ/",
+                definition: "The growth and edification of the church",
+                chinese: "建造 (jiàn zào)",
+                type: "noun"
+            },
+            "head": {
+                pronunciation: "hed",
+                ipa: "/hɛd/",
+                definition: "Christ as the authority and source",
+                chinese: "元首 (yuán shǒu)",
+                type: "noun"
+            },
+            "beloved": {
+                pronunciation: "bih-LUHV-id",
+                ipa: "/bɪˈlʌvɪd/",
+                definition: "Dearly loved; precious",
+                chinese: "蒙爱的 (méng ài de)",
+                type: "adjective"
+            },
+            "eternal": {
+                pronunciation: "ih-TUR-nuhl",
+                ipa: "/ɪˈtɜːrnəl/",
+                definition: "Without beginning or end; everlasting",
+                chinese: "永远的 (yǒng yuǎn de)",
+                type: "adjective"
+            },
+            "sanctify": {
+                pronunciation: "SANGK-tih-fy",
+                ipa: "/ˈsæŋktɪfaɪ/",
+                definition: "To make holy; to set apart for God",
+                chinese: "圣别 (shèng bié)",
+                type: "verb"
+            },
+            "filled": {
+                pronunciation: "fild",
+                ipa: "/fɪld/",
+                definition: "To be occupied with; permeated by God",
+                chinese: "充满 (chōng mǎn)",
+                type: "verb"
+            },
+            "word": {
+                pronunciation: "wurd",
+                ipa: "/wɜːrd/",
+                definition: "God's spoken revelation; the Bible",
+                chinese: "话 (huà)",
+                type: "noun"
+            }
+        };
+
+        // Common English words Chinese dictionary for ALL words
+        const commonWordsChinese = {
+            "paul": "保罗 (bǎo luó)",
+            "an": "一个 (yí gè)",
+            "of": "的 (de)",
+            "through": "借着 (jiè zhe)",
+            "the": "这 (zhè)",
+            "will": "旨意 (zhǐ yì)",
+            "to": "向 (xiàng)",
+            "who": "谁 (shuí)",
+            "are": "是 (shì)",
+            "in": "在 (zài)",
+            "and": "和 (hé)",
+            "you": "你 (nǐ)",
+            "from": "从 (cóng)",
+            "our": "我们的 (wǒ men de)",
+            "we": "我们 (wǒ men)",
+            "he": "他 (tā)",
+            "him": "他 (tā)",
+            "his": "他的 (tā de)",
+            "us": "我们 (wǒ men)",
+            "with": "用 (yòng)",
+            "every": "每一个 (měi yí gè)",
+            "as": "如同 (rú tóng)",
+            "even": "甚至 (shèn zhì)",
+            "before": "在...以前 (zài...yǐ qián)",
+            "be": "是 (shì)",
+            "unto": "向 (xiàng)",
+            "which": "这 (zhè)",
+            "whom": "谁 (shuí)",
+            "have": "有 (yǒu)",
+            "according": "照着 (zhào zhe)",
+            "all": "一切 (yí qiè)",
+            "made": "使 (shǐ)",
+            "known": "知道 (zhī dào)",
+            "also": "也 (yě)",
+            "having": "有 (yǒu)",
+            "heard": "听见 (tīng jiàn)",
+            "believing": "信 (xìn)",
+            "were": "是 (shì)",
+            "sealed": "受印记 (shòu yìn jì)",
+            "that": "那 (nà)",
+            "may": "可以 (kě yǐ)",
+            "give": "赐 (cì)",
+            "know": "知道 (zhī dào)",
+            "what": "什么 (shén me)",
+            "is": "是 (shì)",
+            "toward": "向着 (xiàng zhe)",
+            "been": "已 (yǐ)",
+            "when": "当 (dāng)",
+            "but": "但 (dàn)",
+            "being": "是 (shì)",
+            "because": "因为 (yīn wèi)",
+            "great": "大 (dà)",
+            "together": "一同 (yì tóng)",
+            "by": "靠着 (kào zhe)",
+            "this": "这 (zhè)",
+            "not": "不 (bù)",
+            "yourselves": "你们自己 (nǐ men zì jǐ)",
+            "it": "它 (tā)",
+            "works": "行为 (xíng wéi)",
+            "no": "没有 (méi yǒu)",
+            "one": "一 (yī)",
+            "for": "为 (wèi)",
+            "good": "好 (hǎo)",
+            "prepared": "预备 (yù bèi)",
+            "beforehand": "预先 (yù xiān)",
+            "order": "为了 (wèi le)",
+            "would": "将要 (jiāng yào)",
+            "walk": "行 (xíng)",
+            "them": "他们 (tā men)",
+            "therefore": "所以 (suǒ yǐ)",
+            "once": "从前 (cóng qián)",
+            "flesh": "肉体 (ròu tǐ)",
+            "those": "那些 (nà xiē)",
+            "called": "称为 (chēng wéi)",
+            "made": "造 (zào)",
+            "hands": "手 (shǒu)",
+            "time": "时候 (shí hòu)",
+            "apart": "隔绝 (gé jué)",
+            "alienated": "疏远 (shū yuǎn)",
+            "commonwealth": "国民 (guó mín)",
+            "strangers": "外人 (wài rén)",
+            "covenants": "约 (yuē)",
+            "promise": "应许 (yīng xǔ)",
+            "having": "有 (yǒu)",
+            "without": "没有 (méi yǒu)",
+            "now": "如今 (rú jīn)",
+            "near": "近 (jìn)",
+            "himself": "自己 (zì jǐ)",
+            "both": "两下 (liǎng xià)",
+            "has": "已 (yǐ)",
+            "broken": "拆毁 (chāi huǐ)",
+            "down": "下 (xià)",
+            "middle": "中间 (zhōng jiān)",
+            "wall": "墙 (qiáng)",
+            "partition": "隔断 (gé duàn)",
+            "enmity": "仇恨 (chóu hèn)",
+            "abolishing": "废掉 (fèi diào)",
+            "law": "律法 (lǜ fǎ)",
+            "commandments": "诫命 (jiè mìng)",
+            "ordinances": "规条 (guī tiáo)",
+            "might": "可以 (kě yǐ)",
+            "create": "创造 (chuàng zào)",
+            "two": "两 (liǎng)",
+            "into": "成为 (chéng wéi)",
+            "new": "新 (xīn)",
+            "man": "人 (rén)",
+            "so": "这样 (zhè yàng)",
+            "making": "成就 (chéng jiù)",
+            "reconcile": "和好 (hé hǎo)",
+            "cross": "十字架 (shí zì jià)",
+            "slain": "除灭 (chú miè)",
+            "coming": "来 (lái)",
+            "announced": "传 (chuán)",
+            "gospel": "福音 (fú yīn)",
+            "far": "远 (yuǎn)",
+            "off": "离 (lí)",
+            "access": "进到 (jìn dào)",
+            "then": "那么 (nà me)",
+            "longer": "再 (zài)",
+            "sojourners": "寄居的 (jì jū de)",
+            "fellow": "同 (tóng)",
+            "citizens": "国民 (guó mín)",
+            "members": "成员 (chéng yuán)",
+            "household": "家 (jiā)",
+            "built": "建造 (jiàn zào)",
+            "upon": "在...上 (zài...shàng)",
+            "foundation": "根基 (gēn jī)",
+            "apostles": "使徒 (shǐ tú)",
+            "cornerstone": "房角石 (fáng jiǎo shí)",
+            "building": "建筑 (jiàn zhù)",
+            "fitted": "联络 (lián luò)",
+            "growing": "长 (zhǎng)",
+            "holy": "圣 (shèng)",
+            "dwelling": "居所 (jū suǒ)",
+            "place": "地方 (dì fāng)",
+            "cause": "缘故 (yuán gù)",
+            "behalf": "为 (wèi)",
+            "if": "如果 (rú guǒ)",
+            "indeed": "的确 (dí què)",
+            "stewardship": "管家职分 (guǎn jiā zhí fèn)",
+            "given": "给 (gěi)",
+            "revelation": "启示 (qǐ shì)",
+            "written": "写 (xiě)",
+            "previously": "以前 (yǐ qián)",
+            "brief": "简略 (jiǎn lüè)",
+            "reading": "念 (niàn)",
+            "can": "能 (néng)",
+            "perceive": "明了 (míng liǎo)",
+            "understanding": "领悟 (lǐng wù)",
+            "other": "别的 (bié de)",
+            "sons": "子孙 (zǐ sūn)",
+            "men": "人 (rén)",
+            "revealed": "启示 (qǐ shì)",
+            "heirs": "后嗣 (hòu sì)",
+            "partakers": "分享者 (fēn xiǎng zhě)",
+            "became": "作 (zuò)",
+            "minister": "执事 (zhí shì)",
+            "less": "比...小 (bǐ...xiǎo)",
+            "least": "最小 (zuì xiǎo)",
+            "announce": "传 (chuán)",
+            "unsearchable": "追测不尽 (zhuī cè bù jìn)",
+            "enlighten": "照明 (zhào míng)",
+            "see": "看见 (kàn jiàn)",
+            "throughout": "历 (lì)",
+            "ages": "世代 (shì dài)",
+            "hidden": "隐藏 (yǐn cáng)",
+            "created": "创造 (chuàng zào)",
+            "things": "万有 (wàn yǒu)",
+            "rulers": "执政的 (zhí zhèng de)",
+            "authorities": "掌权的 (zhǎng quán de)",
+            "heavenlies": "诸天界 (zhū tiān jiè)",
+            "multifarious": "万般 (wàn bān)",
+            "purpose": "定旨 (dìng zhǐ)",
+            "boldness": "放胆 (fàng dǎn)",
+            "confidence": "确信 (què xìn)",
+            "ask": "求 (qiú)",
+            "do": "作 (zuò)",
+            "lose": "丧失 (sàng shī)",
+            "afflictions": "患难 (huàn nàn)",
+            "your": "你们的 (nǐ men de)",
+            "glory": "荣耀 (róng yào)",
+            "bow": "屈 (qū)",
+            "knees": "膝 (xī)",
+            "family": "家 (jiā)",
+            "heavens": "诸天 (zhū tiān)",
+            "earth": "地 (dì)",
+            "named": "得名 (dé míng)",
+            "grant": "赐 (cì)",
+            "strengthened": "加强 (jiā qiáng)",
+            "inner": "里面 (lǐ miàn)",
+            "make": "使 (shǐ)",
+            "home": "安家 (ān jiā)",
+            "hearts": "心 (xīn)",
+            "rooted": "生根 (shēng gēn)",
+            "grounded": "立基 (lì jī)",
+            "full": "满有 (mǎn yǒu)",
+            "strength": "力量 (lì liàng)",
+            "apprehend": "领略 (lǐng lüè)",
+            "breadth": "阔 (kuò)",
+            "length": "长 (cháng)",
+            "height": "高 (gāo)",
+            "depth": "深 (shēn)",
+            "knowledge": "知识 (zhī shí)",
+            "surpassing": "超越 (chāo yuè)",
+            "able": "能 (néng)",
+            "superabundantly": "充盈 (chōng yíng)",
+            "above": "超过 (chāo guò)",
+            "think": "想 (xiǎng)",
+            "operates": "运行 (yùn xíng)",
+            "beseech": "劝 (quàn)",
+            "prisoner": "囚犯 (qiú fàn)",
+            "worthily": "相配 (xiāng pèi)",
+            "lowliness": "卑微 (bēi wēi)",
+            "meekness": "温柔 (wēn róu)",
+            "longsuffering": "恒忍 (héng rěn)",
+            "bearing": "担就 (dān jiù)",
+            "another": "彼此 (bǐ cǐ)",
+            "diligent": "竭力 (jié lì)",
+            "keep": "保守 (bǎo shǒu)",
+            "oneness": "一 (yī)",
+            "uniting": "联索 (lián suǒ)",
+            "bond": "联索 (lián suǒ)",
+            "baptism": "浸 (jìn)",
+            "over": "超越 (chāo yuè)",
+            "measure": "度量 (dù liàng)",
+            "scripture": "经上 (jīng shàng)",
+            "says": "说 (shuō)",
+            "ascended": "升上 (shēng shàng)",
+            "led": "掳掠 (lǔ lüè)",
+            "captive": "被掳 (bèi lǔ)",
+            "gave": "给 (gěi)",
+            "gifts": "恩赐 (ēn cì)",
+            "except": "除了 (chú le)",
+            "descended": "降 (jiàng)",
+            "lower": "低下 (dī xià)",
+            "parts": "部分 (bù fèn)",
+            "fill": "充满 (chōng mǎn)",
+            "some": "有些 (yǒu xiē)",
+            "evangelists": "传福音者 (chuán fú yīn zhě)",
+            "shepherds": "牧人 (mù rén)",
+            "teachers": "教师 (jiāo shī)",
+            "perfecting": "成全 (chéng quán)",
+            "work": "工作 (gōng zuò)",
+            "ministry": "职事 (zhí shì)",
+            "until": "直到 (zhí dào)",
+            "arrive": "达到 (dá dào)",
+            "son": "儿子 (ér zi)",
+            "grown": "长成 (zhǎng chéng)",
+            "stature": "身材 (shēn cái)",
+            "children": "小孩子 (xiǎo hái zi)",
+            "tossed": "漂 (piāo)",
+            "waves": "波浪 (bō làng)",
+            "carried": "摇荡 (yáo dàng)",
+            "wind": "风 (fēng)",
+            "teaching": "教训 (jiào xùn)",
+            "sleight": "欺骗 (qī piàn)",
+            "craftiness": "诡诈 (guǐ zhà)",
+            "view": "为 (wèi)",
+            "system": "系统 (xì tǒng)",
+            "error": "错谬 (cuò miù)",
+            "holding": "持守 (chí shǒu)",
+            "grow": "长 (zhǎng)",
+            "up": "到 (dào)",
+            "out": "出 (chū)",
+            "joined": "联络 (lián luò)",
+            "knit": "结合 (jié hé)",
+            "joint": "节 (jié)",
+            "rich": "丰富 (fēng fù)",
+            "supply": "供应 (gōng yìng)",
+            "operation": "功用 (gōng yòng)",
+            "each": "每一 (měi yī)",
+            "part": "部分 (bù fèn)",
+            "causes": "叫 (jiào)",
+            "growth": "长大 (zhǎng dà)",
+            "itself": "自己 (zì jǐ)",
+            "say": "说 (shuō)",
+            "testify": "见证 (jiàn zhèng)",
+            "gentiles": "外邦人 (wài bāng rén)",
+            "vanity": "虚妄 (xū wàng)",
+            "mind": "心思 (xīn sī)",
+            "darkened": "昏暗 (hūn àn)",
+            "life": "生命 (shēng mìng)",
+            "ignorance": "无知 (wú zhī)",
+            "hardness": "刚硬 (gāng yìng)",
+            "past": "丧尽 (sàng jìn)",
+            "feeling": "感觉 (gǎn jué)",
+            "themselves": "自己 (zì jǐ)",
+            "lasciviousness": "放荡 (fàng dàng)",
+            "uncleanness": "污秽 (wū huì)",
+            "greediness": "贪 (tān)",
+            "did": "没有 (méi yǒu)",
+            "learn": "学 (xué)",
+            "taught": "受教 (shòu jiào)",
+            "reality": "实际 (shí jì)",
+            "jesus": "耶稣 (yē sū)",
+            "put": "脱去 (tuō qù)",
+            "regards": "关于 (guān yú)",
+            "former": "从前 (cóng qián)",
+            "manner": "样式 (yàng shì)",
+            "old": "旧 (jiù)",
+            "corrupted": "败坏 (bài huài)",
+            "deceitful": "迷惑 (mí huò)",
+            "lusts": "私欲 (sī yù)",
+            "renewed": "更新 (gēng xīn)",
+            "on": "穿上 (chuān shàng)",
+            "lies": "谎言 (huǎng yán)",
+            "speak": "说 (shuō)",
+            "neighbor": "邻舍 (lín shè)",
+            "angry": "生气 (shēng qì)",
+            "yet": "却 (què)",
+            "sin": "犯罪 (fàn zuì)",
+            "let": "让 (ràng)",
+            "sun": "日 (rì)",
+            "go": "落 (luò)",
+            "indignation": "怒气 (nù qì)",
+            "neither": "也不 (yě bù)",
+            "devil": "魔鬼 (mó guǐ)",
+            "steals": "偷窃 (tōu qiè)",
+            "should": "应当 (yīng dāng)",
+            "steal": "偷 (tōu)",
+            "rather": "倒 (dào)",
+            "labor": "劳力 (láo lì)",
+            "working": "作 (zuò)",
+            "own": "自己 (zì jǐ)",
+            "respectable": "正经 (zhèng jīng)",
+            "share": "分给 (fēn gěi)",
+            "need": "需要 (xū yào)",
+            "corrupt": "败坏 (bài huài)",
+            "proceed": "出 (chū)",
+            "mouth": "口 (kǒu)",
+            "only": "只 (zhǐ)",
+            "building": "建造 (jiàn zào)",
+            "grieve": "叫...忧愁 (jiào...yōu chóu)",
+            "day": "日子 (rì zi)",
+            "bitterness": "苦毒 (kǔ dú)",
+            "anger": "恼恨 (nǎo hèn)",
+            "wrath": "忿怒 (fèn nù)",
+            "clamor": "喧嚷 (xuān rǎng)",
+            "speaking": "毁谤 (huǐ bàng)",
+            "malice": "恶毒 (è dú)",
+            "removed": "除掉 (chú diào)",
+            "kind": "恩慈 (ēn cí)",
+            "tenderhearted": "心存慈怜 (xīn cún cí lián)",
+            "forgiving": "饶恕 (ráo shù)",
+            "forgave": "饶恕 (ráo shù)",
+            "imitators": "效法 (xiào fǎ)",
+            "like": "像 (xiàng)",
+            "loved": "爱 (ài)",
+            "offering": "供物 (gōng wù)",
+            "sacrifice": "祭物 (jì wù)",
+            "smelling": "馨香 (xīn xiāng)",
+            "savor": "之气 (zhī qì)",
+            "fornication": "淫乱 (yín luàn)",
+            "mentioned": "提 (tí)",
+            "among": "中间 (zhōng jiān)",
+            "fitting": "相宜 (xiāng yí)",
+            "obscenity": "淫辞 (yín cí)",
+            "foolish": "妄语 (wàng yǔ)",
+            "talking": "话 (huà)",
+            "sly": "粗鄙 (cū bǐ)",
+            "filthy": "污秽 (wū huì)",
+            "jesting": "戏笑 (xì xiào)",
+            "becoming": "相宜 (xiāng yí)",
+            "giving": "感谢 (gǎn xiè)",
+            "thanks": "感谢 (gǎn xiè)",
+            "realize": "知道 (zhī dào)",
+            "knowing": "知道 (zhī dào)",
+            "fornicator": "淫乱的 (yín luàn de)",
+            "unclean": "污秽的 (wū huì de)",
+            "person": "人 (rén)",
+            "greedy": "贪婪的 (tān lán de)",
+            "idolater": "拜偶像的 (bài ǒu xiàng de)",
+            "inheritance": "基业 (jī yè)",
+            "kingdom": "国 (guó)",
+            "deceive": "欺骗 (qī piàn)",
+            "vain": "虚空 (xū kōng)",
+            "words": "话 (huà)",
+            "these": "这些 (zhè xiē)",
+            "comes": "临到 (lín dào)",
+            "disobedience": "悖逆 (bèi nì)",
+            "partakers": "同伙 (tóng huǒ)",
+            "darkness": "黑暗 (hēi àn)",
+            "light": "光 (guāng)",
+            "fruit": "果子 (guǒ zi)",
+            "consists": "在于 (zài yú)",
+            "goodness": "善 (shàn)",
+            "righteousness": "义 (yì)",
+            "proving": "验证 (yàn zhèng)",
+            "pleasing": "喜悦 (xǐ yuè)",
+            "participate": "有分 (yǒu fèn)",
+            "unfruitful": "无果子 (wú guǒ zi)",
+            "deeds": "行为 (xíng wéi)",
+            "reprove": "责备 (zé bèi)",
+            "done": "行 (xíng)",
+            "secret": "隐密 (yǐn mì)",
+            "shameful": "可耻 (kě chǐ)",
+            "manifested": "显明 (xiǎn míng)",
+            "everything": "凡 (fán)",
+            "sleeper": "睡着的 (shuì zháo de)",
+            "awake": "起来 (qǐ lái)",
+            "arise": "站起 (zhàn qǐ)",
+            "shine": "光照 (guāng zhào)",
+            "look": "留意 (liú yì)",
+            "carefully": "仔细 (zǐ xì)",
+            "how": "怎样 (zěn yàng)",
+            "unwise": "不智慧 (bù zhì huì)",
+            "wise": "有智慧 (yǒu zhì huì)",
+            "redeeming": "赎回 (shú huí)",
+            "because": "因为 (yīn wèi)",
+            "days": "日子 (rì zi)",
+            "foolish": "愚昧 (yú mèi)",
+            "understand": "明白 (míng bái)",
+            "drunk": "醉酒 (zuì jiǔ)",
+            "wine": "酒 (jiǔ)",
+            "dissoluteness": "放荡 (fàng dàng)",
+            "psalms": "诗章 (shī zhāng)",
+            "hymns": "颂辞 (sòng cí)",
+            "songs": "歌 (gē)",
+            "singing": "歌唱 (gē chàng)",
+            "psalming": "颂咏 (sòng yǒng)",
+            "at": "在 (zài)",
+            "times": "时候 (shí hòu)",
+            "name": "名 (míng)",
+            "subject": "服从 (fú cóng)",
+            "fear": "敬畏 (jìng wèi)",
+            "wives": "妻子 (qī zi)",
+            "husbands": "丈夫 (zhàng fu)",
+            "husband": "丈夫 (zhàng fu)",
+            "wife": "妻子 (qī zi)",
+            "church": "召会 (zhào huì)",
+            "savior": "救主 (jiù zhǔ)",
+            "everything": "凡事 (fán shì)",
+            "sanctify": "圣化 (shèng huà)",
+            "cleansing": "洁净 (jié jìng)",
+            "washing": "洗涤 (xǐ dí)",
+            "water": "水 (shuǐ)",
+            "present": "献 (xiàn)",
+            "glorious": "荣耀 (róng yào)",
+            "spot": "斑点 (bān diǎn)",
+            "wrinkle": "皱纹 (zhòu wén)",
+            "any": "任何 (rèn hé)",
+            "such": "这类 (zhè lèi)",
+            "blemish": "瑕疵 (xiá cī)",
+            "way": "样 (yàng)",
+            "ought": "应当 (yīng dāng)",
+            "bodies": "身体 (shēn tǐ)",
+            "loves": "爱 (ài)",
+            "ever": "曾 (céng)",
+            "hated": "恨恶 (hèn wù)",
+            "nourishes": "保养 (bǎo yǎng)",
+            "cherishes": "顾惜 (gù xī)",
+            "leave": "离开 (lí kāi)",
+            "mother": "母 (mǔ)",
+            "shall": "要 (yào)",
+            "joined": "联合 (lián hé)",
+            "become": "成为 (chéng wéi)",
+            "mystery": "奥秘 (ào mì)",
+            "regard": "指着 (zhǐ zhe)",
+            "nevertheless": "然而 (rán ér)",
+            "himself": "自己 (zì jǐ)",
+            "obey": "顺从 (shùn cóng)",
+            "parents": "父母 (fù mǔ)",
+            "right": "正当 (zhèng dāng)",
+            "honor": "孝敬 (xiào jìng)",
+            "father": "父 (fù)",
+            "first": "第一 (dì yī)",
+            "commandment": "诫命 (jiè mìng)",
+            "well": "亨通 (hēng tōng)",
+            "live": "长寿 (cháng shòu)",
+            "long": "长 (cháng)",
+            "fathers": "父亲 (fù qīn)",
+            "provoke": "惹气 (rě qì)",
+            "nurture": "养育 (yǎng yù)",
+            "discipline": "管教 (guǎn jiào)",
+            "admonition": "警戒 (jǐng jiè)",
+            "slaves": "奴仆 (nú pú)",
+            "trembling": "战兢 (zhàn jīng)",
+            "singleness": "单纯 (dān chún)",
+            "masters": "主人 (zhǔ rén)",
+            "eye": "眼前 (yǎn qián)",
+            "service": "事奉 (shì fèng)",
+            "pleasers": "讨人喜欢 (tǎo rén xǐ huān)",
+            "slave": "奴仆 (nú pú)",
+            "doing": "实行 (shí xíng)",
+            "soul": "心 (xīn)",
+            "serving": "服事 (fú shì)",
+            "thing": "事 (shì)",
+            "does": "行 (xíng)",
+            "receive": "得着 (dé zháo)",
+            "back": "回 (huí)",
+            "whether": "或 (huò)",
+            "free": "自主 (zì zhǔ)",
+            "same": "同样 (tóng yàng)",
+            "forbearing": "放弃 (fàng qì)",
+            "threatening": "威吓 (wēi hè)",
+            "respect": "偏待 (piān dài)",
+            "persons": "人 (rén)",
+            "finally": "末了 (mò liǎo)",
+            "empowered": "得着加力 (dé zháo jiā lì)",
+            "might": "权能 (quán néng)",
+            "whole": "全副 (quán fù)",
+            "armor": "军装 (jūn zhuāng)",
+            "stand": "站住 (zhàn zhù)",
+            "against": "抵挡 (dǐ dǎng)",
+            "stratagems": "诡计 (guǐ jì)",
+            "wrestling": "摔跤 (shuāi jiāo)",
+            "blood": "血肉 (xuè ròu)",
+            "world": "世界 (shì jiè)",
+            "spiritual": "属灵 (shǔ líng)",
+            "forces": "势力 (shì lì)",
+            "take": "拿起 (ná qǐ)",
+            "withstand": "抵挡 (dǐ dǎng)",
+            "evil": "邪恶 (xié è)",
+            "having": "作成 (zuò chéng)",
+            "girded": "束 (shù)",
+            "loins": "腰 (yāo)",
+            "breastplate": "胸甲 (xiōng jiǎ)",
+            "shod": "穿 (chuān)",
+            "feet": "脚 (jiǎo)",
+            "firm": "稳固 (wěn gù)",
+            "shoes": "鞋 (xié)",
+            "besides": "此外 (cǐ wài)",
+            "taken": "拿 (ná)",
+            "shield": "盾牌 (dùn pái)",
+            "quench": "销灭 (xiāo miè)",
+            "flaming": "火烧 (huǒ shāo)",
+            "darts": "箭 (jiàn)",
+            "helmet": "头盔 (tóu kuī)",
+            "salvation": "救恩 (jiù ēn)",
+            "sword": "剑 (jiàn)",
+            "means": "借着 (jiè zhe)",
+            "prayer": "祷告 (dǎo gào)",
+            "petition": "祈求 (qí qiú)",
+            "praying": "祷告 (dǎo gào)",
+            "watching": "儆醒 (jǐng xǐng)",
+            "perseverance": "坚持 (jiān chí)",
+            "concerning": "为 (wèi)",
+            "me": "我 (wǒ)",
+            "utterance": "发表 (fā biǎo)",
+            "opening": "开口 (kāi kǒu)",
+            "ambassador": "大使 (dà shǐ)",
+            "chain": "锁链 (suǒ liàn)",
+            "ought": "当 (dāng)",
+            "also": "也 (yě)",
+            "beloved": "亲爱 (qīn ài)",
+            "brother": "弟兄 (dì xiōng)",
+            "brothers": "弟兄们 (dì xiōng men)",
+            "faithful": "忠信 (zhōng xìn)",
+            "sent": "遣 (qiǎn)",
+            "very": "这 (zhè)",
+            "comfort": "安慰 (ān wèi)",
+            "incorruptibility": "不朽坏 (bù xiǔ huài)"
+        };
+
+        let currentSpeech = null;
+        let availableVoices = [];
+
+        // Load voices
+        function loadVoices() {
+            availableVoices = speechSynthesis.getVoices();
+            const voiceSelect = document.getElementById('voiceSelect');
+            voiceSelect.innerHTML = '';
+
+            // Filter for English voices and sort by quality
+            const englishVoices = availableVoices.filter(voice => 
+                voice.lang.startsWith('en')
+            );
+
+            // Prioritize natural-sounding voices
+            englishVoices.sort((a, b) => {
+                // Prioritize Google and Microsoft voices
+                const aScore = (a.name.includes('Google') ? 100 : 0) + 
+                              (a.name.includes('Microsoft') ? 50 : 0) +
+                              (a.name.includes('Natural') ? 25 : 0);
+                const bScore = (b.name.includes('Google') ? 100 : 0) + 
+                              (b.name.includes('Microsoft') ? 50 : 0) +
+                              (b.name.includes('Natural') ? 25 : 0);
+                return bScore - aScore;
+            });
+
+            englishVoices.forEach((voice, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${voice.name} (${voice.lang})`;
+                if (index === 0) option.selected = true;
+                voiceSelect.appendChild(option);
+            });
+        }
+
+        // Update slider values
+        document.getElementById('rateSlider').addEventListener('input', function() {
+            document.getElementById('rateValue').textContent = this.value + 'x';
+        });
+
+        document.getElementById('pitchSlider').addEventListener('input', function() {
+            document.getElementById('pitchValue').textContent = this.value;
+        });
+
+        // Test voice function
+        function testVoice() {
+            const testText = "Grace to you and peace from God our Father and the Lord Jesus Christ.";
+            speakText(testText);
+        }
+
+        function speakText(text) {
+            // Stop any current speech
+            if (currentSpeech) {
+                speechSynthesis.cancel();
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // Get selected voice
+            const voiceSelect = document.getElementById('voiceSelect');
+            const selectedIndex = voiceSelect.value;
+            const englishVoices = availableVoices.filter(voice => voice.lang.startsWith('en'));
+            
+            if (englishVoices[selectedIndex]) {
+                utterance.voice = englishVoices[selectedIndex];
+            }
+
+            // Apply settings
+            utterance.rate = parseFloat(document.getElementById('rateSlider').value);
+            utterance.pitch = parseFloat(document.getElementById('pitchSlider').value);
+            utterance.volume = 1.0;
+
+            currentSpeech = utterance;
+            speechSynthesis.speak(utterance);
+        }
+
+        // Chapter selection handler
+        document.getElementById('chapterSelect').addEventListener('change', function() {
+            const chapter = this.value;
+            const verseSelect = document.getElementById('verseSelect');
+            
+            verseSelect.innerHTML = '<option value="">Verse</option>';
+            
+            if (chapter && ephesiansData[chapter]) {
+                verseSelect.disabled = false;
+                const verses = Object.keys(ephesiansData[chapter]);
+                verses.forEach(verse => {
+                    const option = document.createElement('option');
+                    option.value = verse;
+                    option.textContent = `Verse ${verse}`;
+                    verseSelect.appendChild(option);
+                });
+            } else {
+                verseSelect.disabled = true;
+            }
+        });
+
+        function searchVerses() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            const selectedChapter = document.getElementById('chapterSelect').value;
+            const selectedVerse = document.getElementById('verseSelect').value;
+            const contentDiv = document.getElementById('content');
+            
+            contentDiv.innerHTML = '';
+
+            // If specific verse is selected
+            if (selectedChapter && selectedVerse) {
+                const verseText = ephesiansData[selectedChapter][selectedVerse];
+                if (verseText) {
+                    displayVerse(selectedChapter, selectedVerse, verseText, contentDiv);
+                }
+                return;
+            }
+
+            let found = false;
+
+            // If there's a search term, find all verses containing it
+            if (searchTerm) {
+                const resultsHeader = document.createElement('div');
+                resultsHeader.style.cssText = 'margin-bottom: 20px; padding: 15px; background: #e7f3ff; border-radius: 10px; border-left: 4px solid #2196F3;';
+                resultsHeader.innerHTML = `<strong>🔍 Search Results for "${searchTerm}"</strong>`;
+                contentDiv.appendChild(resultsHeader);
+
+                // Search through all verses
+                for (let chapter in ephesiansData) {
+                    if (selectedChapter && chapter !== selectedChapter) continue;
+                    
+                    for (let verse in ephesiansData[chapter]) {
+                        const text = ephesiansData[chapter][verse];
+                        if (text.toLowerCase().includes(searchTerm)) {
+                            displayVerse(chapter, verse, text, contentDiv);
+                            found = true;
+                        }
+                    }
+                }
+
+                // Also search dictionary terms
+                for (let term in dictionaryTerms) {
+                    if (term.includes(searchTerm) || dictionaryTerms[term].toLowerCase().includes(searchTerm)) {
+                        displayDictionaryTerm(term, dictionaryTerms[term], contentDiv);
+                        found = true;
+                    }
+                }
+            } else {
+                // No search term - show all verses from selected chapter or all
+                for (let chapter in ephesiansData) {
+                    if (selectedChapter && chapter !== selectedChapter) continue;
+                    
+                    for (let verse in ephesiansData[chapter]) {
+                        const text = ephesiansData[chapter][verse];
+                        displayVerse(chapter, verse, text, contentDiv);
+                        found = true;
+                    }
+                }
+            }
+
+            if (!found) {
+                contentDiv.innerHTML = '<div class="no-results">No results found. Try a different search term!</div>';
+            }
+        }
+
+        function displayVerse(chapter, verse, text, container) {
+            const verseCard = document.createElement('div');
+            verseCard.className = 'verse-card';
+            
+            // Make words clickable for dictionary lookup
+            const processedText = makeWordsClickable(text);
+            
+            // Get Chinese translation
+            const chineseText = ephesiansDataChinese[chapter] && ephesiansDataChinese[chapter][verse] 
+                ? ephesiansDataChinese[chapter][verse] 
+                : '中文翻译待添加';
+            
+            // Check if Chinese should be shown
+            const showChinese = document.getElementById('showChineseToggle').checked;
+            
+            const chineseHTML = showChinese ? `
+                <div>
+                    <span class="language-label label-chinese">中文</span>
+                    <div class="verse-chinese">${chineseText}</div>
+                </div>
+            ` : '';
+            
+            verseCard.innerHTML = `
+                <div class="verse-reference">
+                    Ephesians ${chapter}:${verse} ${showChinese ? '/ 以弗所书 ' + chapter + ':' + verse : ''}
+                    <button class="speak-btn" onclick="speakVerse('${text.replace(/'/g, "\\'")}', this)">🔊 Listen</button>
+                </div>
+                <div>
+                    <span class="language-label label-english">ENGLISH</span>
+                    <div class="verse-text">${processedText}</div>
+                </div>
+                ${chineseHTML}
+            `;
+            container.appendChild(verseCard);
+        }
+
+        // Add event listener for the toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('showChineseToggle').addEventListener('change', function() {
+                // Re-run the current search to update display
+                searchVerses();
+            });
+        });
+
+        function makeWordsClickable(text) {
+            // Split text into words while preserving punctuation
+            const words = text.split(/(\s+|[,;.:!?])/);
+            
+            return words.map(word => {
+                // Clean the word for dictionary lookup (remove punctuation)
+                const cleanWord = word.toLowerCase().replace(/[^a-z]/g, '');
+                
+                // Make all words clickable, not just dictionary words
+                if (cleanWord && cleanWord.length > 0) {
+                    return `<span class="word-lookup" onclick="showWordDefinition('${cleanWord}')">${word}</span>`;
+                }
+                return word;
+            }).join('');
+        }
+
+        let currentWord = '';
+
+        function showWordDefinition(word) {
+            currentWord = word;
+            
+            // Check if word exists in biblical dictionary first
+            let wordInfo = wordDictionary[word];
+            let isCommonWord = false;
+            
+            // If not in biblical dictionary, check common words
+            if (!wordInfo && commonWordsChinese[word]) {
+                isCommonWord = true;
+                wordInfo = {
+                    pronunciation: getBasicPronunciation(word),
+                    ipa: "English pronunciation",
+                    definition: "Common English word",
+                    chinese: commonWordsChinese[word],
+                    type: "word"
+                };
+            }
+            
+            // Populate modal with word info or basic info
+            document.getElementById('modalWord').textContent = word.charAt(0).toUpperCase() + word.slice(1);
+            
+            if (wordInfo) {
+                // Word exists in dictionary - show full info
+                document.getElementById('modalPronunciation').textContent = wordInfo.pronunciation;
+                document.getElementById('modalIPA').textContent = wordInfo.ipa;
+                document.getElementById('modalType').textContent = wordInfo.type;
+                document.getElementById('modalType').style.display = 'inline-block';
+                document.getElementById('modalDefinition').textContent = wordInfo.definition;
+                document.getElementById('modalChinese').textContent = wordInfo.chinese;
+            } else {
+                // Word not in any dictionary - show basic pronunciation
+                document.getElementById('modalPronunciation').textContent = getBasicPronunciation(word);
+                document.getElementById('modalIPA').textContent = "Phonetic notation";
+                document.getElementById('modalType').style.display = 'none';
+                document.getElementById('modalDefinition').textContent = `This word is not yet in our dictionary. The pronunciation shown is a basic English pronunciation guide.`;
+                document.getElementById('modalChinese').textContent = `翻译待添加 (Translation to be added)`;
+            }
+            
+            // Show modal
+            document.getElementById('wordModal').classList.add('active');
+        }
+
+        // Generate basic pronunciation for words not in dictionary
+        function getBasicPronunciation(word) {
+            // This is a simple pronunciation guide
+            // You can enhance this with more sophisticated rules
+            const vowels = ['a', 'e', 'i', 'o', 'u'];
+            let pronunciation = word.toUpperCase();
+            
+            // Add hyphens between syllables (simplified)
+            if (word.length > 4) {
+                let result = '';
+                for (let i = 0; i < word.length; i++) {
+                    result += word[i].toUpperCase();
+                    if (i < word.length - 1 && vowels.includes(word[i]) && !vowels.includes(word[i + 1])) {
+                        result += '-';
+                    }
+                }
+                pronunciation = result.replace(/--/g, '-');
+            }
+            
+            return pronunciation;
+        }
+
+        function closeWordModal() {
+            document.getElementById('wordModal').classList.remove('active');
+        }
+
+        function speakCurrentWord() {
+            if (currentWord) {
+                speakText(currentWord);
+            }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('wordModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeWordModal();
+            }
+        });
+
+        function displayDictionaryTerm(term, definition, container) {
+            const termCard = document.createElement('div');
+            termCard.className = 'dictionary-term';
+            termCard.innerHTML = `
+                <h3>📚 ${term.charAt(0).toUpperCase() + term.slice(1)}</h3>
+                <p>${definition}</p>
+            `;
+            container.appendChild(termCard);
+        }
+
+        function speakVerse(text, button) {
+            // Stop any current speech
+            if (currentSpeech) {
+                speechSynthesis.cancel();
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // Get selected voice
+            const voiceSelect = document.getElementById('voiceSelect');
+            const selectedIndex = voiceSelect.value;
+            const englishVoices = availableVoices.filter(voice => voice.lang.startsWith('en'));
+            
+            if (englishVoices[selectedIndex]) {
+                utterance.voice = englishVoices[selectedIndex];
+            }
+
+            // Apply user settings
+            utterance.rate = parseFloat(document.getElementById('rateSlider').value);
+            utterance.pitch = parseFloat(document.getElementById('pitchSlider').value);
+            utterance.volume = 1.0;
+
+            // Add visual feedback
+            button.classList.add('speaking');
+            const originalText = button.textContent;
+            button.textContent = '⏸️ Speaking...';
+            
+            utterance.onend = () => {
+                button.classList.remove('speaking');
+                button.textContent = originalText;
+            };
+
+            utterance.onerror = () => {
+                button.classList.remove('speaking');
+                button.textContent = originalText;
+            };
+
+            currentSpeech = utterance;
+            speechSynthesis.speak(utterance);
+        }
+
+        function speakWithVoice(text, button, voices) {
+            // Prepare text with natural pauses
+            const naturalText = text
+                .replace(/,/g, ',<break time="300ms"/>')
+                .replace(/;/g, ';<break time="400ms"/>')
+                .replace(/\./g, '.<break time="500ms"/>');
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // Select the best natural-sounding voice
+            // Prioritize: Google US English, Microsoft voices, then any English voice
+            let selectedVoice = voices.find(voice => 
+                voice.name.includes('Google US English') || 
+                voice.name.includes('Google UK English')
+            );
+            
+            if (!selectedVoice) {
+                selectedVoice = voices.find(voice => 
+                    voice.name.includes('Microsoft') && voice.lang.includes('en')
+                );
+            }
+            
+            if (!selectedVoice) {
+                selectedVoice = voices.find(voice => voice.lang.startsWith('en'));
+            }
+            
+            if (selectedVoice) {
+                utterance.voice = selectedVoice;
+            }
+
+            // Natural speech settings
+            utterance.rate = 0.85; // Slower, more deliberate reading
+            utterance.pitch = 1.0; // Natural pitch
+            utterance.volume = 1.0; // Full volume
+
+            // Add visual feedback
+            button.classList.add('speaking');
+            button.textContent = '⏸️ Speaking...';
+            
+            utterance.onend = () => {
+                button.classList.remove('speaking');
+                button.textContent = '🔊 Listen';
+            };
+
+            utterance.onerror = () => {
+                button.classList.remove('speaking');
+                button.textContent = '🔊 Listen';
+            };
+
+            currentSpeech = utterance;
+            speechSynthesis.speak(utterance);
+        }
+
+        // Allow Enter key to search
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchVerses();
+            }
+        });
+
+        // Load all verses on initial load
+        window.onload = function() {
+            // Load voices
+            loadVoices();
+            
+            // Reload voices when they change (for some browsers)
+            speechSynthesis.onvoiceschanged = loadVoices;
+            
+            // Show dictionary terms by default
+            const contentDiv = document.getElementById('content');
+            contentDiv.innerHTML = '<h2 style="margin-bottom: 20px; color: #667eea;">📚 Dictionary Terms</h2>';
+            for (let term in dictionaryTerms) {
+                displayDictionaryTerm(term, dictionaryTerms[term], contentDiv);
+            }
+        };
+    </script>
+</body>
+</html>
